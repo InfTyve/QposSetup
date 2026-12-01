@@ -23,6 +23,11 @@ android {
         }
     }
     namespace 'com.android.setup'
+    lint {
+        // 语言页为了还原 Lineage 的「建议语言」分组和国家名，反射了
+        // LocaleStore.LocaleInfo 的 @hide 方法；运行时失败会自动回退，不会崩溃。
+        disable 'BlockedPrivateApi'
+    }
     compileSdk {
         version = release(37) {
             minorApiLevel = 1

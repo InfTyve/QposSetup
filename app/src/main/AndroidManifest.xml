@@ -34,6 +34,11 @@
     <!-- 开机后恢复守护/悬浮窗/状态栏标志 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- 主题页：切换系统深色/浅色（signature|privileged） -->
+    <uses-permission
+        android:name="android.permission.MODIFY_DAY_NIGHT_MODE"
+        tools:ignore="ProtectedPermissions" />
+
     <application
         android:name=".service.ServiceSettings"
         android:allowBackup="true"
@@ -98,9 +103,14 @@
         <activity
             android:name=".StartActivity"
             android:exported="false" />
-        <!-- 语言选择页：MainActivity 的按钮进入，右下角按钮进入 StartActivity -->
+        <!-- 语言选择页：MainActivity 的按钮进入，右下角按钮进入 ThemeActivity -->
         <activity
             android:name=".LauActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Setup" />
+        <!-- 明暗主题页：语言页的下一步进入，下一步进入 StartActivity -->
+        <activity
+            android:name=".ThemeActivity"
             android:exported="false"
             android:theme="@style/Theme.Setup" />
         <activity

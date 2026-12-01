@@ -153,10 +153,22 @@
     <string name="cancel">Cancel</string>
     <string name="xxx">xxx</string>
 
-    <!-- 语言选择页 LauActivity -->
+    <!-- 语言选择页 LauActivity（移植自 Lineage LocaleActivity） -->
     <string name="lau_title">Language</string>
-    <string name="lau_summary">Choose the language you want to use on this device. Scrolling stops for a moment and the change is applied immediately.</string>
+    <string name="lau_summary">Choose the language you want to use on this device. Languages with more than one region can be expanded.</string>
     <string name="lau_next">Next</string>
+    <string name="lau_suggested">Suggested</string>
+    <string name="lau_all">All languages</string>
+    <string name="lau_back">Back</string>
+    <string name="lau_apply_failed">Cannot change the system language (permission denied)</string>
+
+    <!-- 主题页 ThemeActivity（移植自 Lineage ThemeSettingsActivity） -->
+    <string name="theme_title">Theme</string>
+    <string name="theme_summary">Dark theme uses a black background to help keep battery alive longer on some screens</string>
+    <string name="theme_preview">Theme preview</string>
+    <string name="pure_black_theme">Use pure black background</string>
+    <string name="pure_black_theme_desc">Writes Lineage berry_black_theme; only supported by systems with the Lineage theme engine</string>
+    <string name="pure_black_theme_failed">Cannot write system settings (WRITE_SECURE_SETTINGS denied)</string>
 
     <!-- StartActivity：Settings.Global Butter_set 开关 -->
     <string name="butter_set">Butter_set</string>
