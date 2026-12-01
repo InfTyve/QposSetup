@@ -37,6 +37,9 @@ public class OverActivity extends AppCompatActivity {
         Settings.Secure.putInt(getContentResolver(), "user_setup_complete", 1);
         Settings.Secure.putInt(getContentResolver(), "setup_wizard_has_run", 1);
 
+        // 引导结束标记：激活后写入 Settings.Global.setup_stop = 1
+        Settings.Global.putInt(getContentResolver(), "setup_stop", 1);
+
         Intent launcherIntent = new Intent(Intent.ACTION_MAIN);
         launcherIntent.addCategory(Intent.CATEGORY_HOME);
         launcherIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
