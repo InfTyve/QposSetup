@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.android.ty.systemservices">
+        <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+        <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+        <uses-permission android:name="android.permission.INTERNET" />
+        <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+        <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
+        <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+        <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+        <uses-permission android:name="android.permission.STATUS_BAR" />
+        <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+        <uses-permission android:name="android.permission.REBOOT" />
+        <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+        <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    </privapp-permissions>
+</permissions>
