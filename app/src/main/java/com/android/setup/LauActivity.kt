@@ -316,14 +316,13 @@ private fun LocaleRow(
     shape: Shape,
     onClick: () -> Unit,
 ) {
+    val colorScheme = MaterialTheme.colorScheme
     Surface(
-        color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f)
-        },
+        // 显式给 contentColor：带 alpha 的颜色 contentColorFor 推不出来，会退回黑色
+        color = if (selected) colorScheme.secondaryContainer else colorScheme.surfaceContainerHigh,
+        contentColor = if (selected) colorScheme.onSecondaryContainer else colorScheme.onSurface,
         shape = shape,
-        // 垂直方向不留间距，相邻行自然连成一整张卡片
+        // 垂直方向不留间距，相邻行自然连成整张卡片
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
@@ -344,7 +343,7 @@ private fun LocaleRow(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = colorScheme.onSurfaceVariant
                 )
             }
         }

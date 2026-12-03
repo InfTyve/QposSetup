@@ -102,7 +102,9 @@ fun SwitchRow(
     )
 
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f),
+        // 不用带 alpha 的颜色：contentColorFor 推不出对应的文字色，深色下会变成黑字
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = animatedShape,
         modifier = Modifier
             .fillMaxWidth()
