@@ -28,12 +28,10 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
@@ -60,6 +59,10 @@ import com.android.internal.app.LocalePicker
 import com.android.internal.app.LocaleStore
 import com.android.setup.compose.ui.theme.SetupTheme
 import com.android.setup.compose.ui.widget.SetupNextButton
+import com.android.setup.compose.ui.widget.StickyShapeFirst
+import com.android.setup.compose.ui.widget.StickyShapeLast
+import com.android.setup.compose.ui.widget.StickyShapeMiddle
+import com.android.setup.compose.ui.widget.StickyShapeSingle
 import com.android.setup.util.DeviceUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -236,10 +239,27 @@ private fun LocaleList(
     isRegionLevel: Boolean,
     onEntryClick: (LocaleEntry) -> Unit,
 ) {
+    // 只点亮一个条目：先精确匹配当前 Locale，再退化为同语种的无地区项
+    val current = Locale.getDefault()
+    val selectedId = remember(level.entries, current) {
+        level.entries.firstOrNull {
+            it.locale.toLanguageTag().equals(current.toLanguageTag(), ignoreCase = true)
+        }?.id ?: level.entries.firstOrNull {
+            it.locale.language == current.language &&
+                it.locale.country.isEmpty() &&
+                it.locale.script.isEmpty()
+        }?.id
+    }
+
     LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp)) {
         if (isRegionLevel) {
-            items(level.entries, key = { it.id }) { entry ->
-                LocaleRow(entry = entry, onClick = { onEntryClick(entry) })
+            itemsIndexed(level.entries, key = { _, entry -> entry.id }) { index, entry ->
+                LocaleRow(
+                    entry = entry,
+                    selected = entry.id == selectedId,
+                    shape = stickyShape(index, level.entries.size),
+                    onClick = { onEntryClick(entry) }
+                )
             }
         } else {
             val suggested = level.entries.filter { it.suggested }
@@ -247,18 +267,36 @@ private fun LocaleList(
 
             if (suggested.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.lau_suggested)) }
-                items(suggested, key = { it.id }) { entry ->
-                    LocaleRow(entry = entry, onClick = { onEntryClick(entry) })
+                itemsIndexed(suggested, key = { _, entry -> entry.id }) { index, entry ->
+                    LocaleRow(
+                        entry = entry,
+                        selected = entry.id == selectedId,
+                        shape = stickyShape(index, suggested.size),
+                        onClick = { onEntryClick(entry) }
+                    )
                 }
             }
             if (others.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.lau_all)) }
-                items(others, key = { it.id }) { entry ->
-                    LocaleRow(entry = entry, onClick = { onEntryClick(entry) })
+                itemsIndexed(others, key = { _, entry -> entry.id }) { index, entry ->
+                    LocaleRow(
+                        entry = entry,
+                        selected = entry.id == selectedId,
+                        shape = stickyShape(index, others.size),
+                        onClick = { onEntryClick(entry) }
+                    )
                 }
             }
         }
     }
+}
+
+/** 同一组内的卡片首尾相连：首项只圆上角、末项只圆下角、中间直角 */
+private fun stickyShape(index: Int, count: Int): Shape = when {
+    count <= 1 -> StickyShapeSingle
+    index == 0 -> StickyShapeFirst
+    index == count - 1 -> StickyShapeLast
+    else -> StickyShapeMiddle
 }
 
 @Composable
@@ -272,19 +310,23 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun LocaleRow(entry: LocaleEntry, onClick: () -> Unit) {
-    val selected = isCurrentLocale(entry)
-
+private fun LocaleRow(
+    entry: LocaleEntry,
+    selected: Boolean,
+    shape: Shape,
+    onClick: () -> Unit,
+) {
     Surface(
         color = if (selected) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f)
         },
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
+        // 垂直方向不留间距，相邻行自然连成一整张卡片
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp)
+            .padding(horizontal = 16.dp)
     ) {
         Row(
             modifier = Modifier
@@ -298,13 +340,6 @@ private fun LocaleRow(entry: LocaleEntry, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f)
             )
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
             if (entry.hasChildren) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -369,9 +404,13 @@ private fun childCount(context: Context, info: LocaleStore.LocaleInfo): Int = tr
     0
 }
 
-/** 与 LocaleList.isPseudoLocale 判定一致：en-XA / ar-XB 是供翻译测试用的伪语言 */
+/**
+ * 与 LocaleList.isPseudoLocale 判定一致：
+ * en-XA（伪语言）与 ar-XB（双向文本测试）是系统预置的测试语言，不应出现在列表里。
+ */
 private fun isPseudoLocale(locale: Locale): Boolean =
-    locale.language == "en-XA" || locale.language == "ar-XB"
+    (locale.language == "en" && locale.country == "XA") ||
+        (locale.language == "ar" && locale.country == "XB")
 
 /** LocaleInfo#isSuggested() 是包级私有，只能反射调用 */
 private fun isSuggested(info: LocaleStore.LocaleInfo): Boolean = try {
@@ -404,6 +443,7 @@ private fun loadFromPicker(context: Context): List<LocaleEntry> {
         for (i in 0 until adapter.count) {
             val info = adapter.getItem(i) ?: continue
             val locale = info.locale ?: continue
+            if (isPseudoLocale(locale)) continue
             entries.add(
                 LocaleEntry(
                     id = locale.toLanguageTag(),
@@ -422,7 +462,11 @@ private fun loadFromPicker(context: Context): List<LocaleEntry> {
     val display = Locale.getDefault()
     val collator = Collator.getInstance(display)
     val all = Locale.getAvailableLocales()
-        .filter { it.language.isNotEmpty() && !it.language.equals("und", true) }
+        .filter {
+            it.language.isNotEmpty() &&
+                !it.language.equals("und", true) &&
+                !isPseudoLocale(it)
+        }
         .distinctBy { it.toLanguageTag() }
 
     return all
@@ -437,13 +481,6 @@ private fun loadFromPicker(context: Context): List<LocaleEntry> {
             )
         }
         .sortedWith { a, b -> collator.compare(a.label, b.label) }
-}
-
-/** 当前系统语言是否就是这一项（顶级语言比较语种，地区项精确比较） */
-private fun isCurrentLocale(entry: LocaleEntry): Boolean {
-    val current = Locale.getDefault()
-    if (entry.locale == current) return true
-    return entry.locale.country.isEmpty() && entry.locale.language == current.language
 }
 
 /**
